@@ -33,7 +33,7 @@ export default function Home() {
   useEffect(() => {
     let worker: Worker;
     try {
-      const workerCode = `importScripts("https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js");`;
+      const workerCode = `importScripts("https://cdn.jsdelivr.net/npm/stockfish-19-lite-wasm@19.0.1/stockfish-19-lite-single.wasm.min.js"); importScripts("https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.js");`;
       worker = new Worker(URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" })));
       engineRef.current = worker;
       worker.onmessage = (event: MessageEvent) => {
@@ -55,7 +55,7 @@ export default function Home() {
           } catch { setNotice("Engine move could not be applied"); }
         }
       };
-      worker.onerror = () => setEngineStatus("Engine failed to load — check connection");
+      worker.onerror = () => setEngineStatus("Engine failed to load — please refresh and try again");
       worker.postMessage("uci");
     } catch {
       setEngineStatus("Engine failed to load");
