@@ -11,7 +11,7 @@ export default function Home() {
   const [notice, setNotice] = useState("White to move");
   const [flipped, setFlipped] = useState(false);
 
-  const playMove = ({ sourceSquare, targetSquare }: { sourceSquare: string; targetSquare: string }) => {
+  const playMove = (sourceSquare: string, targetSquare: string) => {
     try {
       const move = gameRef.current.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
       if (!move) return false;
@@ -65,7 +65,7 @@ export default function Home() {
             <span className="rating">♟ <b>—</b></span>
           </div>
           <div className="board-wrap">
-            <Chessboard options={{ position: fen, boardOrientation: flipped ? "black" : "white", onPieceDrop: playMove, allowDragging: !gameRef.current.isGameOver(), animationDuration: 180, boardStyle: { borderRadius: "8px", overflow: "hidden" }, darkSquareStyle: { backgroundColor: "#77966d" }, lightSquareStyle: { backgroundColor: "#eee9df" } }} />
+            <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} arePiecesDraggable={!gameRef.current.isGameOver()} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#77966d" }} customLightSquareStyle={{ backgroundColor: "#eee9df" }} boardWidth={560} />
           </div>
           <div className="player-row bottom-player">
             <div className="player"><div className="player-avatar anna">A</div><div><strong>Anna <span className="you-tag">YOU</span></strong><small>White · Ready to play</small></div></div>
