@@ -4,7 +4,25 @@ import { useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 
-function Talisman() {\n  return <svg viewBox="0 0 120 90" role="img" aria-label="Controller pawn talisman" xmlns="http://www.w3.org/2000/svg"><path d="M20 35 Q12 34 8 48 L3 67 Q1 79 13 80 L34 72 Q60 82 86 72 L107 80 Q119 79 117 67 L112 48 Q108 34 100 35 L77 39 H43 Z" fill="#514064" stroke="#d99a68" strokeWidth="4" strokeLinejoin="round"/><path d="M23 47 V63 M15 55 H31" stroke="#d99a68" strokeWidth="6" strokeLinecap="round"/><circle cx="92" cy="50" r="4.5" fill="#e1ae80"/><circle cx="102" cy="60" r="4.5" fill="#e1ae80"/><circle cx="82" cy="60" r="4.5" fill="#e1ae80"/><circle cx="92" cy="70" r="4.5" fill="#e1ae80"/><path d="M53 39 C47 32 49 24 56 20 C63 16 70 21 70 28 C70 32 68 35 65 38 L74 55 Q78 59 72 62 H48 Q42 59 46 55 Z" fill="#d99a68" stroke="#f0c39a" strokeWidth="3" strokeLinejoin="round"/><path d="M60 10 L65 17 L72 14 L70 22 L77 26 L68 28 H52 L43 26 L50 22 L48 14 L55 17 Z" fill="#d99a68" stroke="#f0c39a" strokeWidth="2" strokeLinejoin="round"/></svg>;\n}\n\nexport default function Home() {
+function Talisman() {
+  return (
+    <svg viewBox="0 0 120 108" role="img" aria-label="Cherry controller pawn talisman" xmlns="http://www.w3.org/2000/svg">
+      <path d="M27 42 C16 38 9 45 7 56 L3 76 C1 88 12 94 24 88 L39 81 Q60 91 81 81 L96 88 C108 94 119 88 117 76 L113 56 C111 45 104 38 93 42 L78 48 H42 Z" fill="#514064" stroke="#d7a078" strokeWidth="4" strokeLinejoin="round"/>
+      <path d="M25 55 V71 M17 63 H33" stroke="#d7a078" strokeWidth="5.5" strokeLinecap="round"/>
+      <circle cx="92" cy="56" r="4.5" fill="#d7a078"/>
+      <circle cx="102" cy="65" r="4.5" fill="#d7a078"/>
+      <circle cx="82" cy="65" r="4.5" fill="#d7a078"/>
+      <circle cx="92" cy="74" r="4.5" fill="#d7a078"/>
+      <path d="M48 46 C45 39 48 34 54 31 L66 31 C72 34 75 39 72 46 L78 63 Q80 68 73 70 H47 Q40 68 42 63 Z" fill="#d7a078" stroke="#f0c39a" strokeWidth="3" strokeLinejoin="round"/>
+      <path d="M60 13 C48 13 40 22 42 32 C44 41 52 46 60 46 C68 46 76 41 78 32 C80 22 72 13 60 13 Z" fill="#79658d" stroke="#b6a0cc" strokeWidth="3"/>
+      <path d="M60 15 C57 6 65 4 69 2" fill="none" stroke="#d7a078" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M65 7 Q77 2 82 11 Q73 18 65 7 Z" fill="#d7a078" stroke="#f0c39a" strokeWidth="2"/>
+      <path d="M52 48 L60 53 L68 48" fill="none" stroke="#79658d" strokeWidth="3" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+export default function Home() {
   const gameRef = useRef(new Chess());
   const [fen, setFen] = useState(gameRef.current.fen());
   const [moves, setMoves] = useState<string[]>([]);
