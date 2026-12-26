@@ -29,6 +29,7 @@ export default function Home() {
   const [humanColor, setHumanColor] = useState<"w" | "b">("w");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
   const [engineStatus, setEngineStatus] = useState("Engine loading…");
+  const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
 
   useEffect(() => {
     let worker: Worker;
@@ -38,7 +39,7 @@ export default function Home() {
       engineRef.current = worker;
       worker.onmessage = (event: MessageEvent) => {
         const line = String(event.data ?? "");
-        if (line === "uciok") worker.postMessage("isready");
+        if (line === "uciok") { worker.postMessage("isready"); setEngineStatus("Stockfish initializing…"); }
         if (line === "readyok") {
           engineReadyRef.current = true;
           setEngineStatus("Stockfish ready");
@@ -73,7 +74,8 @@ export default function Home() {
 
   const requestEngineMove = () => {
     const engine = engineRef.current;
-    if (!engine || !engineReadyRef.current || gameRef.current.isGameOver()) return;
+    if (!engineReadyRef.current) { setNotice("Computer engine is not ready yet"); return; }
+    if (!engine || gameRef.current.isGameOver()) return;
     const depth = difficulty === "easy" ? 5 : difficulty === "medium" ? 10 : 14;
     engine.postMessage(`position fen ${gameRef.current.fen()}`);
     engine.postMessage(`go depth ${depth}`);
@@ -91,11 +93,27 @@ export default function Home() {
     } catch { return false; }
   };
 
+  
+  const handleSquareClick = (square: string) => {
+    if (gameRef.current.isGameOver() || (mode === "computer" && gameRef.current.turn() !== humanColor)) return;
+    const clickedPiece = gameRef.current.get(square as any);
+    if (selectedSquare) {
+      if (selectedSquare === square) { setSelectedSquare(null); return; }
+      const moved = playMove(selectedSquare, square);
+      if (moved) { setSelectedSquare(null); return; }
+      if (clickedPiece && clickedPiece.color === gameRef.current.turn()) { setSelectedSquare(square); return; }
+      setSelectedSquare(null);
+      return;
+    }
+    if (clickedPiece && clickedPiece.color === gameRef.current.turn()) setSelectedSquare(square);
+  };
+
   const newGame = () => {
     gameRef.current = new Chess();
     setFen(gameRef.current.fen());
     setMoveCount(0);
     setNotice("White to move");
+    setSelectedSquare(null);
     if (mode === "computer" && humanColor === "b") window.setTimeout(requestEngineMove, 250);
   };
 
@@ -119,6 +137,7 @@ export default function Home() {
     setFen(gameRef.current.fen());
     setMoveCount(0);
     setNotice("White to move");
+    setSelectedSquare(null);
     if (mode === "computer" && color === "b") window.setTimeout(requestEngineMove, 250);
   };
 
@@ -153,7 +172,7 @@ export default function Home() {
         </div>
 
         <div className="board-wrap">
-          <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} arePiecesDraggable={!gameRef.current.isGameOver() && (mode === "local" || gameRef.current.turn() === humanColor)} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#79658d" }} customLightSquareStyle={{ backgroundColor: "#d7a078" }} boardWidth={640} />
+          <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} onSquareClick={handleSquareClick} customSquareStyles={selectedSquare ? { [selectedSquare]: { backgroundColor: "rgba(244, 194, 110, 0.62)" } } : {}} arePiecesDraggable={!gameRef.current.isGameOver() && (mode === "local" || gameRef.current.turn() === humanColor)} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#79658d" }} customLightSquareStyle={{ backgroundColor: "#d7a078" }} boardWidth={640} />
         </div>
 
         <div className="player-strip bottom-player">
