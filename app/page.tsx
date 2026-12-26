@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 
-export default function Home() {
+function Talisman() {\n  return <svg viewBox="0 0 120 90" role="img" aria-label="Controller pawn talisman" xmlns="http://www.w3.org/2000/svg"><path d="M20 35 Q12 34 8 48 L3 67 Q1 79 13 80 L34 72 Q60 82 86 72 L107 80 Q119 79 117 67 L112 48 Q108 34 100 35 L77 39 H43 Z" fill="#514064" stroke="#d99a68" strokeWidth="4" strokeLinejoin="round"/><path d="M23 47 V63 M15 55 H31" stroke="#d99a68" strokeWidth="6" strokeLinecap="round"/><circle cx="92" cy="50" r="4.5" fill="#e1ae80"/><circle cx="102" cy="60" r="4.5" fill="#e1ae80"/><circle cx="82" cy="60" r="4.5" fill="#e1ae80"/><circle cx="92" cy="70" r="4.5" fill="#e1ae80"/><path d="M53 39 C47 32 49 24 56 20 C63 16 70 21 70 28 C70 32 68 35 65 38 L74 55 Q78 59 72 62 H48 Q42 59 46 55 Z" fill="#d99a68" stroke="#f0c39a" strokeWidth="3" strokeLinejoin="round"/><path d="M60 10 L65 17 L72 14 L70 22 L77 26 L68 28 H52 L43 26 L50 22 L48 14 L55 17 Z" fill="#d99a68" stroke="#f0c39a" strokeWidth="2" strokeLinejoin="round"/></svg>;\n}\n\nexport default function Home() {
   const gameRef = useRef(new Chess());
   const [fen, setFen] = useState(gameRef.current.fen());
   const [moves, setMoves] = useState<string[]>([]);
@@ -48,14 +48,14 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#" aria-label="CherryChess home"><span className="cherry-mark">♟</span><span>cherry<span className="brand-accent">chess</span></span></a>
+        <a className="brand" href="#" aria-label="CherryChess home"><span className="cherry-mark"><Talisman /></span><span>cherry<span className="brand-accent">chess</span></span></a>
         <nav className="nav-links"><a className="active" href="#play">Play</a><a href="#puzzles" onClick={(e) => {e.preventDefault(); setNotice("Puzzles are coming soon 🍒");}}>Puzzles</a><a href="#learn" onClick={(e) => {e.preventDefault(); setNotice("Lessons are coming soon 🍒");}}>Learn</a></nav>
         <div className="top-actions"><span className="private-pill"><span className="pulse-dot"/> PRIVATE ROOM</span><div className="avatar">A<span>+</span></div></div>
       </header>
 
       <section className="welcome">
         <div><p className="eyebrow">YOUR LITTLE CHESS CORNER</p><h1>One board. <span>Two minds.</span></h1><p className="subheading">A private place for Anna & Kevin to play, think, and have fun.</p></div>
-        <div className="welcome-cherry" aria-hidden="true">🍒</div>
+        <div className="welcome-cherry" aria-hidden="true"><Talisman /></div>
       </section>
 
       <section className="play-layout" id="play">
@@ -65,7 +65,7 @@ export default function Home() {
             <span className="rating">♟ <b>—</b></span>
           </div>
           <div className="board-wrap">
-            <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} arePiecesDraggable={!gameRef.current.isGameOver()} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#77966d" }} customLightSquareStyle={{ backgroundColor: "#eee9df" }} boardWidth={560} />
+            <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} arePiecesDraggable={!gameRef.current.isGameOver()} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#79658d" }} customLightSquareStyle={{ backgroundColor: "#d7a078" }} boardWidth={560} />
           </div>
           <div className="player-row bottom-player">
             <div className="player"><div className="player-avatar anna">A</div><div><strong>Anna <span className="you-tag">YOU</span></strong><small>White · Ready to play</small></div></div>
