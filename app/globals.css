@@ -30,3 +30,10 @@ button:disabled{opacity:.35;cursor:not-allowed}
 footer{display:flex;justify-content:space-between;align-items:center;padding:26px 0 32px;color:#77786f;font-size:10px}
 footer strong{color:#b9b9af}footer svg{width:18px;height:16px;vertical-align:middle;margin-right:5px}
 @media(max-width:580px){.app-shell{padding:0 12px}.topbar{height:65px}.brand{font-size:19px}.play-area{margin-top:18px}.game-controls{gap:7px;margin-top:14px}.primary-button,.secondary-button{padding:11px 12px}footer{font-size:9px}}
+
+.mode-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.mode-button{background:#242520;border:1px solid #3a3b34;color:#d9d9cf;border-radius:8px;padding:9px 13px;font-size:11px;font-weight:700}
+.mode-button.active{background:#514064;border-color:#79658d;color:#f2e9fa}
+.mode-label{display:flex;align-items:center;gap:6px;color:#a8a99f;font-size:11px}
+.mode-label select{background:#242520;border:1px solid #3a3b34;color:#e5e3db;border-radius:7px;padding:8px;font:inherit}
+.engine-status{text-align:center;color:#8f9086;font-size:10px;margin:-7px 0 13px}
