@@ -34,8 +34,12 @@ export default function Home() {
   useEffect(() => {
     let worker: Worker;
     try {
-      const workerCode = `importScripts("https://cdn.jsdelivr.net/npm/stockfish-19-lite-wasm@19.0.1/stockfish-19-lite-single.wasm.min.js"); importScripts("https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.js");`;
-      worker = new Worker(URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" })));
+      // Load the engine script inside a blob worker and pass the matching WASM URL
+      // in the worker URL hash; Stockfish's Emscripten loader reads this location.
+      const engineBase = "https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single";
+      const workerCode = `importScripts("${engineBase}.js");`;
+      const workerBlobUrl = URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" }));
+      worker = new Worker(`${workerBlobUrl}#${encodeURIComponent(`${engineBase}.wasm`)}`);
       engineRef.current = worker;
       worker.onmessage = (event: MessageEvent) => {
         const line = String(event.data ?? "");
