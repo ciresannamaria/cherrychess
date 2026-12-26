@@ -172,7 +172,7 @@ export default function Home() {
         </div>
 
         <div className="board-wrap">
-          <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} onSquareClick={handleSquareClick} customSquareStyles={selectedSquare ? { [selectedSquare]: { backgroundColor: "rgba(244, 194, 110, 0.62)" } } : {}} arePiecesDraggable={!gameRef.current.isGameOver() && (mode === "local" || gameRef.current.turn() === humanColor)} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#79658d" }} customLightSquareStyle={{ backgroundColor: "#d7a078" }} boardWidth={640} />
+          <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} onSquareClick={handleSquareClick} customSquareStyles={legalTargetStyles} arePiecesDraggable={!gameRef.current.isGameOver() && (mode === "local" || gameRef.current.turn() === humanColor)} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#79658d" }} customLightSquareStyle={{ backgroundColor: "#d7a078" }} boardWidth={640} />
         </div>
 
         <div className="player-strip bottom-player">
