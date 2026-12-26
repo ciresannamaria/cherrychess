@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 
@@ -19,18 +19,74 @@ function Talisman() {
 
 export default function Home() {
   const gameRef = useRef(new Chess());
+  const engineRef = useRef<Worker | null>(null);
+  const engineReadyRef = useRef(false);
   const [fen, setFen] = useState(gameRef.current.fen());
   const [notice, setNotice] = useState("White to move");
   const [flipped, setFlipped] = useState(false);
   const [moveCount, setMoveCount] = useState(0);
+  const [mode, setMode] = useState<"local" | "computer">("local");
+  const [humanColor, setHumanColor] = useState<"w" | "b">("w");
+  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
+  const [engineStatus, setEngineStatus] = useState("Engine loading…");
+
+  useEffect(() => {
+    let worker: Worker;
+    try {
+      const workerCode = `importScripts("https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js");`;
+      worker = new Worker(URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" })));
+      engineRef.current = worker;
+      worker.onmessage = (event: MessageEvent) => {
+        const line = String(event.data ?? "");
+        if (line === "uciok") worker.postMessage("isready");
+        if (line === "readyok") {
+          engineReadyRef.current = true;
+          setEngineStatus("Stockfish ready");
+        }
+        if (line.startsWith("bestmove ")) {
+          const bestMove = line.split(/\s+/)[1];
+          if (!bestMove || bestMove === "(none)") {
+            setNotice(gameRef.current.isCheckmate() ? "Checkmate!" : "Draw");
+            return;
+          }
+          try {
+            gameRef.current.move({ from: bestMove.slice(0, 2), to: bestMove.slice(2, 4), promotion: bestMove[4] || "q" });
+            syncGame();
+          } catch { setNotice("Engine move could not be applied"); }
+        }
+      };
+      worker.onerror = () => setEngineStatus("Engine failed to load — check connection");
+      worker.postMessage("uci");
+    } catch {
+      setEngineStatus("Engine failed to load");
+    }
+    return () => { worker?.terminate(); engineRef.current = null; engineReadyRef.current = false; };
+    // Engine worker is initialized once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const syncGame = () => {
+    setFen(gameRef.current.fen());
+    setMoveCount(gameRef.current.history().length);
+    setNotice(gameRef.current.isCheckmate() ? "Checkmate!" : gameRef.current.isDraw() ? "Draw" : gameRef.current.isCheck() ? "Check!" : gameRef.current.turn() === "w" ? "White to move" : "Black to move");
+  };
+
+  const requestEngineMove = () => {
+    const engine = engineRef.current;
+    if (!engine || !engineReadyRef.current || gameRef.current.isGameOver()) return;
+    const depth = difficulty === "easy" ? 5 : difficulty === "medium" ? 10 : 14;
+    engine.postMessage(`position fen ${gameRef.current.fen()}`);
+    engine.postMessage(`go depth ${depth}`);
+    setNotice("Stockfish is thinking…");
+  };
 
   const playMove = (sourceSquare: string, targetSquare: string) => {
+    if (gameRef.current.isGameOver() || (mode === "computer" && gameRef.current.turn() !== humanColor)) return false;
     try {
       const move = gameRef.current.move({ from: sourceSquare, to: targetSquare, promotion: "q" });
       if (!move) return false;
-      setFen(gameRef.current.fen());
-      setMoveCount((n) => n + 1);
-      setNotice(gameRef.current.isCheckmate() ? "Checkmate!" : gameRef.current.isDraw() ? "Draw" : gameRef.current.isCheck() ? "Check!" : gameRef.current.turn() === "w" ? "White to move" : "Black to move");
+      syncGame();
+      if (mode === "computer" && !gameRef.current.isGameOver()) window.setTimeout(requestEngineMove, 150);
       return true;
     } catch { return false; }
   };
@@ -40,14 +96,30 @@ export default function Home() {
     setFen(gameRef.current.fen());
     setMoveCount(0);
     setNotice("White to move");
+    if (mode === "computer" && humanColor === "b") window.setTimeout(requestEngineMove, 250);
   };
 
   const undoMove = () => {
-    const undone = gameRef.current.undo();
-    if (!undone) return;
+    if (mode === "computer") {
+      gameRef.current.undo();
+      if (gameRef.current.history().length) gameRef.current.undo();
+    } else gameRef.current.undo();
+    syncGame();
+  };
+
+  const changeMode = (nextMode: "local" | "computer") => {
+    setMode(nextMode);
+    newGame();
+  };
+
+  const changeHumanColor = (color: "w" | "b") => {
+    setHumanColor(color);
+    setFlipped(color === "b");
+    gameRef.current = new Chess();
     setFen(gameRef.current.fen());
-    setMoveCount((n) => Math.max(0, n - 1));
-    setNotice(gameRef.current.isCheck() ? "Check!" : gameRef.current.turn() === "w" ? "White to move" : "Black to move");
+    setMoveCount(0);
+    setNotice("White to move");
+    if (mode === "computer" && color === "b") window.setTimeout(requestEngineMove, 250);
   };
 
   return (
@@ -58,17 +130,34 @@ export default function Home() {
       </header>
 
       <section className="play-area" id="play">
+        <div className="mode-controls">
+          <button className={mode === "local" ? "mode-button active" : "mode-button"} onClick={() => changeMode("local")}>Two players</button>
+          <button className={mode === "computer" ? "mode-button active" : "mode-button"} onClick={() => changeMode("computer")}>Play computer</button>
+          {mode === "computer" && <>
+            <label className="mode-label">You play
+              <select value={humanColor} onChange={(e) => changeHumanColor(e.target.value as "w" | "b")}>
+                <option value="w">White</option><option value="b">Black</option>
+              </select>
+            </label>
+            <label className="mode-label">Level
+              <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as "easy" | "medium" | "hard")}>
+                <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
+              </select>
+            </label>
+          </>}
+        </div>
+        {mode === "computer" && <div className="engine-status">{engineStatus}</div>}
         <div className="player-strip">
-          <div className="player"><div className="player-avatar kevin">K</div><div><strong>Kevin</strong><small>Black</small></div></div>
+          <div className="player"><div className="player-avatar kevin">{mode === "computer" ? "SF" : "K"}</div><div><strong>{mode === "computer" ? "Stockfish" : "Kevin"}</strong><small>{mode === "computer" ? (humanColor === "w" ? "Black · Computer" : "White · Computer") : "Black"}</small></div></div>
           <span className="turn-status">{notice}</span>
         </div>
 
         <div className="board-wrap">
-          <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} arePiecesDraggable={!gameRef.current.isGameOver()} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#79658d" }} customLightSquareStyle={{ backgroundColor: "#d7a078" }} boardWidth={640} />
+          <Chessboard position={fen} boardOrientation={flipped ? "black" : "white"} onPieceDrop={playMove} arePiecesDraggable={!gameRef.current.isGameOver() && (mode === "local" || gameRef.current.turn() === humanColor)} animationDuration={180} customBoardStyle={{ borderRadius: "8px", overflow: "hidden" }} customDarkSquareStyle={{ backgroundColor: "#79658d" }} customLightSquareStyle={{ backgroundColor: "#d7a078" }} boardWidth={640} />
         </div>
 
         <div className="player-strip bottom-player">
-          <div className="player"><div className="player-avatar anna">A</div><div><strong>Anna <span className="you-tag">YOU</span></strong><small>White</small></div></div>
+          <div className="player"><div className="player-avatar anna">A</div><div><strong>{mode === "computer" ? "You" : "Anna"} <span className="you-tag">YOU</span></strong><small>{mode === "computer" ? (humanColor === "w" ? "White · Player" : "Black · Player") : "White"}</small></div></div>
           <span className="turn-status">{moveCount} {moveCount === 1 ? "move" : "moves"}</span>
         </div>
 
